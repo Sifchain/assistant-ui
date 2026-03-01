@@ -3,3 +3,5 @@
 
 export { default as Thread } from "./components/Thread/Thread.vue";
 export { useThread } from "./composables/useThread";
+export { default as ThreadList } from "./components/ThreadList/ThreadList.vue";
+export { useThreadList } from "./composables/useThreadList";
