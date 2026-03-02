@@ -8,6 +8,10 @@ import {
   ComponentPropsWithoutRef,
   useCallback,
 } from "react";
+import {
+  ThreadMessageListNavigationProvider,
+  useThreadMessageListNavigation,
+} from "./useThreadMessageListNavigation";
 import { useThreadViewportAutoScroll } from "./useThreadViewportAutoScroll";
 import { ThreadPrimitiveViewportProvider } from "../../context/providers/ThreadViewportProvider";
 import { useSizeHandle } from "../../utils/hooks/useSizeHandle";
@@ -60,7 +64,7 @@ const useViewportSizeRef = () => {
   return useSizeHandle(register, getHeight);
 };
 
-const ThreadPrimitiveViewportScrollable = forwardRef<
+const ThreadPrimitiveViewportScrollableInner = forwardRef<
   ThreadPrimitiveViewport.Element,
   ThreadPrimitiveViewport.Props
 >(
@@ -84,13 +88,51 @@ const ThreadPrimitiveViewportScrollable = forwardRef<
     const viewportSizeRef = useViewportSizeRef();
     const ref = useComposedRefs(forwardedRef, autoScrollRef, viewportSizeRef);
 
+    const nav = useThreadMessageListNavigation();
+
     return (
-      <Primitive.div {...rest} ref={ref}>
+      <Primitive.div
+        {...rest}
+        ref={ref}
+        tabIndex={rest.tabIndex ?? 0}
+        role={rest.role ?? "listbox"}
+        aria-label={rest["aria-label"] ?? "Thread messages"}
+        aria-activedescendant={
+          rest["aria-activedescendant"] ??
+          (nav.activeId ? `aui-message-${nav.activeId}` : undefined)
+        }
+        className={`${rest.className ?? ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`.trim()}
+        onFocus={(e) => {
+          rest.onFocus?.(e);
+          if (e.target === e.currentTarget) {
+            nav.setContainerRef(e.currentTarget);
+            nav.onContainerFocus();
+          }
+        }}
+        onKeyDown={(e) => {
+          rest.onKeyDown?.(e);
+          nav.onKeyDown(e);
+        }}
+      >
         {children}
       </Primitive.div>
     );
   },
 );
+
+ThreadPrimitiveViewportScrollableInner.displayName =
+  "ThreadPrimitive.ViewportScrollableInner";
+
+const ThreadPrimitiveViewportScrollable = forwardRef<
+  ThreadPrimitiveViewport.Element,
+  ThreadPrimitiveViewport.Props
+>((props, forwardedRef) => {
+  return (
+    <ThreadMessageListNavigationProvider>
+      <ThreadPrimitiveViewportScrollableInner {...props} ref={forwardedRef} />
+    </ThreadMessageListNavigationProvider>
+  );
+});
 
 ThreadPrimitiveViewportScrollable.displayName =
   "ThreadPrimitive.ViewportScrollable";

@@ -6,6 +6,7 @@ export { ThreadPrimitiveViewportProvider as ViewportProvider } from "../../conte
 export { ThreadPrimitiveViewportFooter as ViewportFooter } from "./ThreadViewportFooter";
 export { ThreadPrimitiveViewportSlack as ViewportSlack } from "./ThreadViewportSlack";
 export { ThreadPrimitiveMessages as Messages } from "./ThreadMessages";
+
 export { ThreadPrimitiveMessageByIndex as MessageByIndex } from "./ThreadMessages";
 export { ThreadPrimitiveScrollToBottom as ScrollToBottom } from "./ThreadScrollToBottom";
 export { ThreadPrimitiveSuggestion as Suggestion } from "./ThreadSuggestion";

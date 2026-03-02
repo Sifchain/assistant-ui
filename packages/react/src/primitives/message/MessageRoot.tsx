@@ -7,6 +7,7 @@ import {
   ComponentPropsWithoutRef,
   useCallback,
 } from "react";
+import { useThreadMessageListNavigationItem } from "../thread/useThreadMessageListNavigation";
 import { useAui, useAuiState } from "@assistant-ui/store";
 import { useManagedRef } from "../../utils/hooks/useManagedRef";
 import { useSizeHandle } from "../../utils/hooks/useSizeHandle";
@@ -118,9 +119,31 @@ export const MessagePrimitiveRoot = forwardRef<
   );
   const messageId = useAuiState((s) => s.message.id);
 
+  const { isActive, onFocus, onPointerDown } =
+    useThreadMessageListNavigationItem(messageId);
+
   return (
     <ThreadPrimitiveViewportSlack>
-      <Primitive.div {...props} ref={ref} data-message-id={messageId} />
+      <Primitive.div
+        {...props}
+        ref={ref}
+        id={props.id ?? `aui-message-${messageId}`}
+        tabIndex={props.tabIndex ?? (isActive ? 0 : -1)}
+        role={props.role ?? "option"}
+        aria-selected={props["aria-selected"] ?? isActive}
+        data-message-id={messageId}
+        data-aui-message-root=""
+        data-aui-active={isActive ? "" : undefined}
+        onFocus={(e) => {
+          props.onFocus?.(e);
+          onFocus();
+        }}
+        className={`${props.className ?? ""} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`.trim()}
+        onPointerDown={(e) => {
+          props.onPointerDown?.(e);
+          onPointerDown();
+        }}
+      />
     </ThreadPrimitiveViewportSlack>
   );
 });
