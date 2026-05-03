@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "assistant-stream": "^0.2.46",
-    "uuid": "^13.0.0"
+    "uuid": "^14.0.0"
   },
   "peerDependencies": {
     "@assistant-ui/react": "^0.11.53",
